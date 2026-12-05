@@ -8,10 +8,11 @@ body.compare-mode #pickLabel{display:none}
 @media(min-width:1021px){body.single-mode .card{padding:18px}body.single-mode .controls{grid-template-columns:1fr 1fr;gap:18px}}
 @media(min-width:600px) and (max-width:1180px){body.compare-mode .grid{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));overflow-x:auto;gap:10px;padding-bottom:8px}body.compare-mode .card{min-width:280px}body.compare-mode .screen{aspect-ratio:1.25}body.compare-mode .field{grid-template-columns:110px 1fr}}
 @media(max-width:599px){body.compare-mode .grid{grid-template-columns:1fr}body.single-mode .screen{aspect-ratio:1.3}}
-</style></head><body><main><h1>Rutherford · Streulabor</h1><p class="intro">Untersuche zunächst einen Versuch oder vergleiche drei Versuche gleichzeitig. Verändere Anfangsgeschwindigkeit und Anflugposition; im dritten Versuch kannst du zusätzlich den Atomkern wechseln – und finde heraus, welche Größen die Ablenkung eines α-Teilchens beeinflussen. Die gestrichelte Anfluglinie endet vor dem Kern und kann gedanklich verlängert werden. Die Teilchen bewegen sich sichtbar. Die <strong>orangefarbene, gekrümmte Flugbahn</strong> kann erst <strong>nach einem abgeschlossenen Versuch</strong> zur Kontrolle eingeblendet werden. Aktiviere bei Bedarf den Kraftpfeil und untersuche die Bewegung Schritt für Schritt.</p>
+.assignment{margin:12px 0 20px;padding:15px 18px;border-left:4px solid #146581;background:#fff;border-radius:8px}.assignment h2{margin:0 0 8px}.assignment p{margin:0;line-height:1.55;color:#506276;font-size:clamp(15px,1.3vw,18px)}
+</style></head><body><main><h1>Rutherford · Streulabor</h1><section class="assignment" aria-label="Erkundungsauftrag"><h2>Erkundungsauftrag</h2><p><strong>Untersucht, wovon die Ablenkung eines Alphateilchens am Atomkern abhängt.</strong> Entwickelt möglichst allgemeine Aussagen.</p></section>
 
-<div class="view-switch" role="group" aria-label="Ansicht wählen"><button type="button" class="primary" id="singleView">Einzelansicht</button><button type="button" id="compareView">Vergleichsansicht (3 Versuche)</button><label id="pickLabel" for="pickExperiment">Versuch <select id="pickExperiment"><option value="0">A · Kohlenstoff</option><option value="1">B · Kupfer</option><option value="2">C · Gold / weitere</option></select></label></div><div class="top-actions" id="allStart"><button class="primary" id="start">▶ Alle drei Versuche gleichzeitig starten</button></div><div class="grid" id="panels"></div><div class="bar" style="margin-top:15px"><label class="check"><input type="checkbox" id="forces"> Coulomb-Kraft als Pfeil anzeigen</label><label class="check"><input type="checkbox" id="angles"> Ablenkungswinkel anzeigen</label><label class="check"><input type="checkbox" id="trails" disabled> Tatsächliche Flugbahn zur Kontrolle anzeigen</label></div>
-<div class="help"><h2>Erkundungsauftrag</h2><p><strong>Untersucht, wovon die Ablenkung eines Alphateilchens am Atomkern abhängt.</strong> Entwickelt möglichst allgemeine Aussagen und begründet diese physikalisch. Überlegt selbst, wie ihr einen fairen Vergleich gestaltet: Welche Größen müssen gleich bleiben?</p><p class="note"><strong>Physikalisches Modell:</strong> Klassische, nichtrelativistische Coulomb-Streuung eines α-Teilchens (+2e) an einem als ortsfest angenommenen Kern (+Ze). Die Bahn wird aus Newtons Bewegungsgleichung und dem Coulomb-Gesetz numerisch berechnet (Runge-Kutta 4). Ein Feld zeigt einen einzelnen Kern, <em>nicht</em> die gesamte Goldfolie. Die Kraftpfeile haben eine gut sichtbare Mindestlänge; ihre Länge wächst logarithmisch mit der Kraftstärke. Die Pfeillänge ist daher keine lineare Kraftskala und kein Kraftmesswert. Die Darstellung ist stark vergrößert; der gezeichnete Kernpunkt ist nicht maßstabsgetreu. Die Geschwindigkeit ist die Anfangsgeschwindigkeit weit vor dem Kern. Die Anflugposition gibt den senkrechten Abstand der ursprünglichen geraden Anfluglinie zum Kernmittelpunkt an (fachlich: Stoßparameter). Für genaue asymptotische Streuwinkel sind die angezeigten Werte Näherungen aufgrund des endlichen Rechenbereichs.</p></div>
+<div class="view-switch" role="group" aria-label="Ansicht wählen"><button type="button" class="primary" id="singleView">Einzelansicht</button><button type="button" id="compareView">Vergleichsansicht (3 Versuche)</button><label id="pickLabel" for="pickExperiment">Versuch <select id="pickExperiment"><option value="0">A · Kohlenstoff</option><option value="1">B · Kupfer</option><option value="2">C · Gold / weitere</option></select></label></div><div class="top-actions" id="allStart"><button class="primary" id="start">▶ Alle drei Versuche gleichzeitig starten</button></div><div class="grid" id="panels"></div><div class="bar" style="margin-top:15px"><label class="check"><input type="checkbox" id="forces"> Coulomb-Kraft als Pfeil anzeigen</label><label class="check"><input type="checkbox" id="angles" checked> Ablenkungswinkel anzeigen</label><label class="check"><input type="checkbox" id="trails" checked> Tatsächliche Flugbahn anzeigen</label></div>
+
 </main><script>
 (()=>{'use strict';const $=s=>document.querySelector(s);const colors=['#2878aa','#cc7435','#8663a7'];const models=[{Z:6,v:15.5,b:30},{Z:29,v:15.5,b:30},{Z:79,v:15.5,b:30}];let results=[null,null,null],running=false,paused=false,raf=0,started=0,elapsed=0,speed=1,active=[],progress=[0,0,0];const alphaMass=6.644657e-27,elementaryCharge=1.602176634e-19;const energyMeV=v=>0.5*alphaMass*(v*1e6)**2/(elementaryCharge*1e6);const W=480,H=360,XMIN=-19,XMAX=19,YMIN=-14,YMAX=14;const xp=x=>(x-XMIN)/(XMAX-XMIN)*W,yp=y=>(YMAX-y)/(YMAX-YMIN)*H;
 const panel=$('#panels');let view='single',selected=0;for(let i=0;i<3;i++){const card=document.createElement('section');card.className='card';card.innerHTML=`<h2>Versuch ${'ABC'[i]} <span class="badge" id="badge${i}">Kern: ${['C','Cu','Au'][i]}</span></h2><canvas class="screen" id="cv${i}" width="480" height="360" aria-label="Teilchenbewegung in Versuch ${'ABC'[i]}"></canvas><div class="single-action"><button class="primary" id="fire${i}" type="button">▶ Nur Versuch ${"ABC"[i]} starten</button></div><div class="step-actions"><button id="back${i}" type="button">⏮ Schritt zurück</button><button id="step${i}" type="button">⏭ Ein Schritt</button></div><div class="controls"><div class="field"><label ${i===2?'for="z2"':''}>Atomkern</label>${i===2?`<select id="z2"><option value="6">C · Z = 6</option><option value="13">Al · Z = 13</option><option value="29">Cu · Z = 29</option><option value="47">Ag · Z = 47</option><option value="79">Au · Z = 79</option><option value="82">Pb · Z = 82</option></select>`:`<span class="fixed-core">${i===0?'Kohlenstoff · Z = 6':'Kupfer · Z = 29'}</span>`}</div><div class="field"><label for="e${i}">Geschwindigkeit <span class="value" id="ev${i}"></span></label><input id="e${i}" type="range" min="7" max="22" step="0.5" value="15.5"></div><div class="field"><label for="b${i}">Anflugposition <span class="value" id="bv${i}"></span></label><input id="b${i}" type="range" min="-90" max="90" step="5" value="30"></div></div><div class="readout" id="read${i}">Noch keine Messung. <span class="hint">Die Teilchen starten von links.</span></div>`;panel.appendChild(card);}
@@ -20,50 +21,22 @@ $('#singleView').addEventListener('click',()=>{view='single';updateView()});$('#
 function updateInputs(){for(let i=0;i<3;i++){const m=models[i];if(i===2)$('#z2').value=m.Z;$('#e'+i).value=m.v;$('#b'+i).value=m.b;$('#ev'+i).textContent=m.v.toFixed(1).replace('.',',')+' Mio. m/s';$('#bv'+i).textContent=(m.b===0?'auf Kernhöhe':Math.abs(m.b)+' fm '+(m.b>0?'oberhalb':'unterhalb')); let names={6:'Kohlenstoff',13:'Aluminium',29:'Kupfer',47:'Silber',79:'Gold',82:'Blei'};$('#badge'+i).textContent=names[m.Z]+' · Z='+m.Z;}}
 function derivative(s,k){const [x,y,vx,vy]=s,r2=x*x+y*y,r=Math.sqrt(r2),f=k/(r2*r);return [vx,vy,f*x,f*y]}
 function rk4(s,h,k){const a=derivative(s,k),b=derivative(s.map((v,i)=>v+h*a[i]/2),k),c=derivative(s.map((v,i)=>v+h*b[i]/2),k),d=derivative(s.map((v,i)=>v+h*c[i]),k);return s.map((v,i)=>v+h*(a[i]+2*b[i]+2*c[i]+d[i])/6)}
-function simulate(m){const E=energyMeV(m.v);const k=0.288*m.Z;const b=m.b/10;const r0=Math.hypot(70,b);const v0=Math.sqrt(Math.max(.01,2*(E-k/r0)));let s=[-70,b,v0,0],path=[],entered=false,exited=false;const h=.045/Math.sqrt(2*E);for(let j=0;j<35000;j++){s=rk4(s,h,k);const [x,y]=s;if(!entered){if(x>=XMIN){entered=true;path.push({x,y})}}else{if(j%4===0)path.push({x,y});if(x<XMIN||x>XMAX||y<YMIN||y>YMAX){path.push({x,y});exited=true;break}}if(!s.every(Number.isFinite))break;}const theta=2*Math.atan(k/(2*E*Math.abs(b||1e-12)))*180/Math.PI;const last=path[path.length-1]||{x:XMIN,y:b};return {path,theta,exit:last,valid:entered&&exited};}
-function draw(i,portion=0){const cv=$('#cv'+i),g=cv.getContext('2d'),r=results[i];g.clearRect(0,0,W,H);g.fillStyle='#f9fbfd';g.fillRect(0,0,W,H);g.strokeStyle='#e6ecf2';g.lineWidth=1;for(let x=-15;x<=15;x+=5){g.beginPath();g.moveTo(xp(x),0);g.lineTo(xp(x),H);g.stroke()}for(let y=-10;y<=10;y+=5){g.beginPath();g.moveTo(0,yp(y));g.lineTo(W,yp(y));g.stroke()}g.setLineDash([5,6]);g.strokeStyle='#b5c4d0';g.beginPath();g.moveTo(0,yp(0));g.lineTo(W,yp(0));g.stroke();g.setLineDash([]);g.fillStyle='#66798b';g.font='13px system-ui';g.fillText('α →',13,20);g.fillText('Streuebene (schematisch)',W-195,H-12);
-{g.fillStyle='#b65849';g.beginPath();g.arc(xp(0),yp(0),7,0,2*Math.PI);g.fill();g.fillStyle='#a45347';g.fillText('Kern +Ze',xp(0)+12,yp(0)-11);}
+function simulate(m){const E=energyMeV(m.v);const k=0.288*m.Z;const b=m.b/10;const r0=Math.hypot(70,b);const v0=Math.sqrt(Math.max(.01,2*(E-k/r0)));let s=[-70,b,v0,0],path=[],entered=false,exited=false;const h=.045/Math.sqrt(2*E);for(let j=0;j<35000;j++){s=rk4(s,h,k);const [x,y]=s;if(!entered){if(x>=XMIN){entered=true;path.push({x,y})}}else{if(j%4===0)path.push({x,y});if(x<XMIN||x>XMAX||y<YMIN||y>YMAX){path.push({x,y});exited=true;break}}if(!s.every(Number.isFinite))break;}const theta=2*Math.atan(k/(2*E*Math.abs(b||1e-12)))*180/Math.PI;const last=path[path.length-1]||{x:XMIN,y:b};const zoomIndices=m.b===0?path.map((p,i)=>Math.hypot(p.x,p.y)<=2.6?i:-1).filter(i=>i>=0):[];
+ const times=[0], extra=zoomIndices.length>1?3200/(zoomIndices.length-1):0;
+ for(let i=1;i<path.length;i++)times.push(times[i-1]+3200/Math.max(1,path.length-1)+(zoomIndices.length>1&&i>zoomIndices[0]&&i<=zoomIndices[zoomIndices.length-1]?extra:0));
+ return {path,theta,exit:last,valid:entered&&exited,times};}
+function draw(i,portion=0){const cv=$('#cv'+i),g=cv.getContext('2d'),r=results[i];g.clearRect(0,0,W,H);g.fillStyle='#f9fbfd';g.fillRect(0,0,W,H);g.strokeStyle='#e6ecf2';g.lineWidth=1;for(let x=-15;x<=15;x+=5){g.beginPath();g.moveTo(xp(x),0);g.lineTo(xp(x),H);g.stroke()}for(let y=-10;y<=10;y+=5){g.beginPath();g.moveTo(0,yp(y));g.lineTo(W,yp(y));g.stroke()}g.setLineDash([5,6]);g.strokeStyle='#b5c4d0';g.beginPath();g.moveTo(0,yp(0));g.lineTo(W,yp(0));g.stroke();g.setLineDash([]);g.fillStyle='#66798b';g.font='13px system-ui';g.fillText('α →',13,20);g.fillText('Positionsmarker nicht maßstabsgetreu',W-245,H-12);
+{g.fillStyle='#b65849';g.beginPath();g.arc(xp(0),yp(0),7,0,2*Math.PI);g.fill();}
 const y0=models[i].b/10;g.strokeStyle='#a9b6c3';g.setLineDash([3,5]);g.beginPath();g.moveTo(0,yp(y0));g.lineTo(xp(-3.5),yp(y0));g.stroke();g.setLineDash([]);
-if(r&&r.path.length){const pts=r.path;const n=Math.max(0,Math.min(pts.length-1,Math.round((pts.length-1)*portion)));const p=pts[n];if($('#forces').checked){const rr=Math.hypot(p.x,p.y);if(rr>.001){const ux=p.x/rr,uy=p.y/rr;const strength=(0.288*models[i].Z)/(rr*rr);const length=Math.max(28,Math.min(78,42+17*Math.log10(Math.max(strength,1e-8)/0.005)));const x0=xp(p.x),y0=yp(p.y),x1=x0+length*ux,y1=y0-length*uy;g.strokeStyle='#c33b34';g.fillStyle='#c33b34';g.lineWidth=3.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const angle=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-15*Math.cos(angle-.48),y1-15*Math.sin(angle-.48));g.lineTo(x1-15*Math.cos(angle+.48),y1-15*Math.sin(angle+.48));g.closePath();g.fill();}}g.fillStyle=colors[i];g.beginPath();g.arc(xp(p.x),yp(p.y),7,0,Math.PI*2);g.fill();if(portion>=1){g.strokeStyle=colors[i];g.lineWidth=2;g.beginPath();g.arc(xp(p.x),yp(p.y),10,0,2*Math.PI);g.stroke();}if(portion>=1&&$('#angles').checked){
-// Winkel als eigene geometrische Konstruktion: Beide Richtungs-HALBGERADEN
-// haben denselben Scheitelpunkt. Sie stellen keine Teilchenbahn dar.
-// Der Scheitelpunkt ist eine Parallelverschiebung, kein Streuort.
-const theta=r.theta*Math.PI/180;
-const sign=models[i].b>=0?1:-1;
-const phi=sign*theta;
-// Winkelkonstruktion rechts vom Kern auf der Seite der Ablenkung.
-// Beide Strahlen bleiben reine geometrische Hilfslinien.
-const cx=xp(5.0), cy=yp(sign>0?2.0:-2.0);
-const ray=65, radius=23;
-g.save();
-g.strokeStyle='#536879';g.lineWidth=2;g.setLineDash([5,5]);
-// Einfallsrichtung: horizontale Halbgerade nach rechts.
-g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+ray,cy);g.stroke();
-// Ausfallsrichtung: Halbgerade im Streuwinkel theta.
-// Canvas-y zeigt nach unten, deshalb das negative Vorzeichen.
-const vx=Math.cos(phi),vy=-Math.sin(phi);
-g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+ray*vx,cy+ray*vy);g.stroke();
-g.setLineDash([]);
-// Der kleinere Winkel zwischen den gerichteten Halbgeraden.
-const canvasPhi=Math.atan2(vy,vx);
-g.strokeStyle='#304c60';g.lineWidth=2;g.beginPath();
-if(canvasPhi<0)g.arc(cx,cy,radius,canvasPhi,0);
-else g.arc(cx,cy,radius,0,canvasPhi);
-g.stroke();
-g.fillStyle='#203d50';g.font='bold 14px system-ui';
-const lx=Math.max(8,Math.min(W-100,cx+20));
-const ly=Math.max(20,Math.min(H-12,cy+(sign>0?36:-24)));
-g.fillText('θ = '+r.theta.toFixed(1).replace('.',',')+'°',lx,ly);
-g.restore();}
-// Die tatsächliche Bahn wird unabhängig von der Winkelkonstruktion
+if(r&&r.path.length){const pts=r.path;const n=Math.max(0,Math.min(pts.length-1,Math.round((pts.length-1)*portion)));const p=pts[n];// Die tatsächliche Bahn wird unabhängig von der Winkelkonstruktion
 // aus den numerisch berechneten Teilchenpositionen gezeichnet.
 // Kräftiges Orange + heller Rand unterscheiden sie von den grauen
-// Hilfsgeraden. Die Bahn wird nur nach Versuchsende sichtbar.
-if($('#trails').checked && portion>=1){
+// Hilfsgeraden. Die Bahn wächst bis zur aktuellen Teilchenposition.
+if($('#trails').checked && n>0){
   g.save();
   g.lineCap='round';g.lineJoin='round';
   g.beginPath();
-  for(let j=0;j<pts.length;j++){
+  for(let j=0;j<=n;j++){
     const q=pts[j];
     if(j===0)g.moveTo(xp(q.x),yp(q.y));
     else g.lineTo(xp(q.x),yp(q.y));
@@ -73,20 +46,63 @@ if($('#trails').checked && portion>=1){
   g.fillStyle='#b7440d';g.font='bold 13px system-ui';
   g.fillText('Tatsächliche Flugbahn',12,H-34);
   g.restore();
-  // Endposition nach dem Zeichnen der Bahn hervorheben.
-  g.fillStyle=colors[i];g.beginPath();g.arc(xp(p.x),yp(p.y),7,0,Math.PI*2);g.fill();
+
 }
-}else{g.fillStyle=colors[i];g.beginPath();g.arc(xp(-18),yp(y0),6,0,2*Math.PI);g.fill();}}
+if($('#forces').checked && !(models[i].b===0 && Math.hypot(p.x,p.y)<=2.6)){const rr=Math.hypot(p.x,p.y);if(rr>.001){const ux=p.x/rr,uy=p.y/rr;const strength=(0.288*models[i].Z)/(rr*rr);const length=Math.max(28,Math.min(78,42+17*Math.log10(Math.max(strength,1e-8)/0.005)));const x0=xp(p.x),y0=yp(p.y),x1=x0+length*ux,y1=y0-length*uy;g.strokeStyle='#c33b34';g.fillStyle='#c33b34';g.lineWidth=3.5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const angle=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-15*Math.cos(angle-.48),y1-15*Math.sin(angle-.48));g.lineTo(x1-15*Math.cos(angle+.48),y1-15*Math.sin(angle+.48));g.closePath();g.fill();}}if(portion>=1){g.strokeStyle=colors[i];g.lineWidth=2;g.beginPath();g.arc(xp(p.x),yp(p.y),10,0,2*Math.PI);g.stroke();}
+// Die Detailansicht wird nur dann aktiviert, wenn das Alphateilchen
+// tatsächlich den kernnahen Bereich erreicht. Es gibt immer nur EINEN
+// Teilchenmarker: entweder in der Übersicht oder im vergrößerten Ausschnitt.
+const E=energyMeV(models[i].v);
+const turn=(0.288*models[i].Z)/E;
+const nearRadius=2.6; // engerer Kernbereich: größere Vergrößerung des physikalischen Umkehrabstands
+const inZoom=models[i].b===0 && Math.hypot(p.x,p.y)<=nearRadius;
+if(inZoom){
+  const iw=184,ih=122,ix=W-iw-10,iy=10;
+  const midX=ix+iw*.77,midY=iy+ih*.57;
+  // Der sichtbare Bereich reicht vom Eintritt bei -nearRadius bis über
+  // den Kern hinaus. Der Umkehrabstand folgt der berechneten Bahn.
+  const zoom=(midX-(ix+13))/nearRadius;
+  g.save();
+  // Rahmen und Verbindung kennzeichnen eindeutig eine vergrößerte
+  // Darstellung derselben Kernregion, nicht einen zweiten Ort.
+  g.strokeStyle='#7893a8';g.setLineDash([4,4]);g.lineWidth=1.2;
+  g.beginPath();g.moveTo(xp(0),yp(0)-5);g.lineTo(ix+iw*.52,iy+ih);g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(255,255,255,.98)';g.fillRect(ix,iy,iw,ih);
+  g.strokeStyle='#7893a8';g.strokeRect(ix,iy,iw,ih);
+  g.fillStyle='#36566c';g.font='bold 11px system-ui';
+  g.fillText('Kernnähe · Zeitlupe',ix+9,iy+17);
+  g.strokeStyle='#d9e3eb';g.setLineDash([3,4]);
+  g.beginPath();g.moveTo(ix+8,midY);g.lineTo(ix+iw-8,midY);g.stroke();g.setLineDash([]);
+  // Der Atomkern ist eine Positionsmarkierung, kein maßstabsgetreuer Kreis.
+  g.fillStyle='#b65849';g.beginPath();g.arc(midX,midY,4,0,Math.PI*2);g.fill();
+  const px=midX+p.x*zoom,py=midY-p.y*zoom;
+  if($('#forces').checked){const end=Math.max(ix+5,px-30);g.strokeStyle='#c33b34';g.fillStyle='#c33b34';g.lineWidth=2;g.beginPath();g.moveTo(px,py);g.lineTo(end,py);g.stroke();g.beginPath();g.moveTo(end,py);g.lineTo(end+7,py-4);g.lineTo(end+7,py+4);g.closePath();g.fill();}
+  // Einziger Alphateilchenmarker: sichtbar und räumlich korrekt im Zoom.
+  g.fillStyle='#fff';g.beginPath();g.arc(px,py,6.4,0,Math.PI*2);g.fill();
+  g.fillStyle=colors[i];g.beginPath();g.arc(px,py,4.7,0,Math.PI*2);g.fill();
+  g.font='10px system-ui';g.fillStyle='#526b7c';
+  g.fillText('Positionsmarker schematisch',ix+9,iy+ih-9);
+  g.restore();
+}else{
+  // Außerhalb der Kernnähe erscheint das Teilchen AUSSCHLIESSLICH
+  // auf der großen Streuebene. Keine Randmarker und kein zweites Teilchen.
+  const mx=xp(p.x),my=yp(p.y);
+  if(mx>=-6&&mx<=W+6&&my>=-6&&my<=H+6){
+    g.fillStyle='#fff';g.beginPath();g.arc(mx,my,6.5,0,Math.PI*2);g.fill();
+    g.fillStyle=colors[i];g.beginPath();g.arc(mx,my,4.7,0,Math.PI*2);g.fill();
+  }
+}
+}else{g.fillStyle=colors[i];g.beginPath();g.arc(xp(-18),yp(y0),4.5,0,2*Math.PI);g.fill();}}
 function drawAll(){for(let i=0;i<3;i++)draw(i,progress[i])}
-function syncTrailControl(){const done=results.some((r,i)=>r&&progress[i]>=1);const c=$('#trails');c.disabled=!done;if(!done)c.checked=false;c.parentElement.title=done?'Flugbahn eines abgeschlossenen Versuchs zur Kontrolle einblenden':'Erst einen Versuch vollständig abschließen';}
-function setReadouts(done){for(let i=0;i<3;i++){const r=results[i];$('#read'+i).innerHTML=done&&r?($('#angles').checked?`<strong>Ablenkungswinkel: ${r.theta.toFixed(1).replace('.',',')}°</strong><br>Austritt: ${r.exit.x<XMIN?'links':r.exit.x>XMAX?'rechts':r.exit.y>YMAX?'oben':'unten'} · v₀ = ${models[i].v.toFixed(1).replace('.',',')} Mio. m/s · Anflugposition: ${models[i].b} fm`:`Versuch abgeschlossen. <strong>Vergleiche die Ablenkung.</strong><br><span class="hint">Für die Winkelmessung „Ablenkungswinkel anzeigen“ aktivieren.</span>`):'Noch keine Messung. <span class="hint">Die Teilchen starten von links.</span>';}}
+function syncTrailControl(){const c=$('#trails');c.disabled=false;c.parentElement.title='Bisher zurückgelegte Flugbahn anzeigen';}
+function setReadouts(done){for(let i=0;i<3;i++){const r=results[i];$('#read'+i).innerHTML=done&&r&&progress[i]>=1?($('#angles').checked?`<strong>Ablenkungswinkel: ${r.theta.toFixed(1).replace('.',',')}°</strong><br>Austritt: ${r.exit.x<XMIN?'links':r.exit.x>XMAX?'rechts':r.exit.y>YMAX?'oben':'unten'} · v₀ = ${models[i].v.toFixed(1).replace('.',',')} Mio. m/s · Anflugposition: ${models[i].b} fm`:`Versuch abgeschlossen. <strong>Vergleiche die Ablenkung.</strong><br><span class="hint">Für die Winkelmessung „Ablenkungswinkel anzeigen“ aktivieren.</span>`):'Noch keine Messung. <span class="hint">Die Teilchen starten von links.</span>';}}
 function stop(){cancelAnimationFrame(raf);running=false;paused=false;$('#start').disabled=false;for(let i=0;i<3;i++)$('#fire'+i).disabled=false;}
 function clear(){stop();results=[null,null,null];progress=[0,0,0];active=[];updateStepButtons();syncTrailControl();drawAll();setReadouts(false);}
 function clearOne(i){stop();results[i]=null;progress[i]=0;active=[];updateStepButtons();syncTrailControl();for(let j=0;j<3;j++)draw(j,progress[j]);setReadouts(results.some(Boolean));}
 function updateStepButtons(){for(let i=0;i<3;i++){ $('#back'+i).disabled=!results[i]||progress[i]<=0; $('#step'+i).disabled=false; }}
 function launch(indices){stop();active=[...indices];for(const i of indices){results[i]=simulate(models[i]);progress[i]=0;}elapsed=0;started=performance.now();running=true;syncTrailControl();$('#start').disabled=true;for(let i=0;i<3;i++)$('#fire'+i).disabled=true;updateStepButtons();raf=requestAnimationFrame(tick);}
-function tick(t){if(!running||paused)return;const p=Math.min(1,(elapsed+(t-started)*speed)/3200);for(const i of active)progress[i]=p;drawAll();if(p>=1){stop();setReadouts(true);updateStepButtons();syncTrailControl();}else raf=requestAnimationFrame(tick)}
-function moveStep(i,dir){if(!results[i]){results[i]=simulate(models[i]);progress[i]=0;}active=[i];if(running&&!paused){stop();}const current=progress[i];const next=Math.max(0,Math.min(1,current+dir/32));progress[i]=next;elapsed=next*3200/speed;started=performance.now();drawAll();if(next===1){setReadouts(true);}updateStepButtons();syncTrailControl();}
+function tick(t){if(!running||paused)return;const ms=elapsed+(t-started)*speed;for(const i of active){const times=results[i].times;let lo=0,hi=times.length-1;if(ms>=times[hi])progress[i]=1;else{while(hi-lo>1){const mid=(lo+hi)>>1;if(times[mid]<=ms)lo=mid;else hi=mid;}progress[i]=(lo+(ms-times[lo])/(times[hi]-times[lo]))/(times.length-1);}}drawAll();if(active.every(i=>progress[i]>=1)){stop();setReadouts(true);updateStepButtons();syncTrailControl();}else{setReadouts(true);raf=requestAnimationFrame(tick)}}
+function moveStep(i,dir){if(!results[i]){results[i]=simulate(models[i]);progress[i]=0;}active=[i];if(running&&!paused){stop();}const current=progress[i];const next=Math.max(0,Math.min(1,current+dir/32));progress[i]=next;elapsed=next*3200/speed;started=performance.now();drawAll();setReadouts(true);updateStepButtons();syncTrailControl();}
 for(let i=0;i<3;i++){ $('#step'+i).addEventListener('click',()=>moveStep(i,1));$('#back'+i).addEventListener('click',()=>moveStep(i,-1));}
 $('#start').addEventListener('click',()=>launch([0,1,2]));for(let i=0;i<3;i++)$('#fire'+i).addEventListener('click',()=>launch([i]));
 for(let i=0;i<3;i++){for(const [id,key] of (i===2?[['z','Z'],['e','v'],['b','b']]:[['e','v'],['b','b']]))$('#'+id+i).addEventListener('input',e=>{models[i][key]=Number(e.target.value);updateInputs();clearOne(i)})}
